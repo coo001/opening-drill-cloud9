@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Opening Drill · Cloud9 Lotus scouting</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="wordmark" href="./" aria-label="Opening Drill home"><span class="brand-mark" aria-hidden="true"></span>Opening Drill</a>
+      <span class="header-context">VCT Americas <span aria-hidden="true">/</span> VALORANT</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="finding" aria-labelledby="headline">
+      <p class="eyebrow">Cloud9 self-scout · Lotus 11.00</p>
+      <h1 id="headline">First contact &amp; the C plant</h1>
+      <div class="metrics" aria-label="Cloud9 C plant rates and observed gap">
+        <div class="metric">
+          <span class="metric-label">C plants after first contact at C</span>
+          <strong class="metric-value" id="local-rate">—</strong>
+          <div class="bar" aria-hidden="true"><span id="local-bar"></span></div>
+        </div>
+        <div class="metric away">
+          <span class="metric-label">C plants after first contact outside C</span>
+          <strong class="metric-value" id="away-rate">—</strong>
+          <div class="bar" aria-hidden="true"><span id="away-bar"></span></div>
+        </div>
+        <div class="metric gap">
+          <span class="metric-label">Observed gap</span>
+          <strong class="metric-value" id="c-gap">—</strong>
+          <span class="interval"><b id="c-interval">—</b> <span>95% series bootstrap</span></span>
+        </div>
+      </div>
+      <div class="finding-footer">
+        <p id="sample-note">Loading the Lotus 11.00 sample…</p>
+        <button class="text-button" id="compare-button" type="button" aria-expanded="false" aria-controls="compare">Compare 4 teams <span aria-hidden="true">▾</span></button>
+      </div>
+      <div id="compare" class="compare" hidden></div>
+    </section>
+
+    <p id="request-error" class="alert" role="alert" hidden></p>
+    <div class="workspace">
+      <section class="panel flow-panel" aria-labelledby="flow-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Round evidence</p>
+            <h2 id="flow-heading">Contact to plant</h2>
+          </div>
+          <label class="control diagram-source"><span>Flow sample</span>
+            <select name="source">
+              <option value="cloud9">Cloud9 attack</option>
+              <option value="opponent">Opponent defense</option>
+            </select>
+          </label>
+        </div>
+        <div class="sample-summary"><p id="flow-summary"></p>
+          <label class="control" id="origin-control" hidden><span>Shear origin</span>
+            <select name="origin">
+              <option value="any">All origins</option>
+              <option value="c">C-side observed</option>
+              <option value="b">B-side observed</option>
+              <option value="without_c">C-side unobserved</option>
+            </select>
+          </label>
+        </div>
+        <div class="flow-board" id="flow-board">
+          <span class="diagram-label to">Plant site</span>
+          <canvas id="flow-lines" aria-hidden="true"></canvas>
+          <div id="flow-zones">
+            <button type="button" data-site="C"><span>C Site</span><strong>—</strong></button>
+            <button type="button" data-site="B"><span>B Site</span><strong>—</strong></button>
+            <button type="button" data-site="A"><span>A Site</span><strong>—</strong></button>
+            <div data-contact="C"><span>C</span><strong>—</strong></div>
+            <div data-contact="B"><span>B / Mid</span><strong>—</strong></div>
+            <div data-contact="A"><span>A</span><strong>—</strong></div>
+            <span class="origin origin-c" id="origin-c" hidden>◇</span>
+            <span class="origin origin-b" id="origin-b" hidden>◇</span>
+          </div>
+          <span class="diagram-label from">First contact</span>
+        </div>
+        <div class="legend" aria-label="Flow diagram legend">
+          <span><i class="swatch variant-line"></i>Variant</span>
+          <span><i class="swatch control-line"></i>Control</span>
+          <span><i class="swatch other-line"></i>Other routes</span>
+          <span id="origin-legend" hidden><i class="origin-key" aria-hidden="true">◇</i>Shear cast origin</span>
+          <span class="thickness" aria-label="Line thickness examples: 1, 3, and 9 rounds"><i></i>1 <i></i>3 <i></i>9 rounds</span>
+        </div>
+        <div class="route-summary" id="route-summary" aria-live="polite"></div>
+        <p class="subtext" id="flow-scope"></p>
+        <details class="disclosure"><summary>Site outcomes &amp; diagram method</summary><div id="site-outcomes"></div></details>
+      </section>
+
+      <section class="panel scrim-panel" aria-labelledby="scrim-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Five pairs · ten rounds</p>
+            <h2 id="scrim-heading">Scrim plan</h2>
+          </div>
+          <span id="decision-badge" class="status">Loading</span>
+        </div>
+        <div class="filters">
+          <label class="control"><span>Opponent</span>
+            <select name="opponent"><option value="NRG">NRG</option><option value="Sentinels">Sentinels</option><option value="Leviatán Esports">Leviatán Esports</option></select>
+          </label>
+          <label class="control"><span>Opening</span>
+            <select name="opening"><option value="Any">Any opening</option><option>A</option><option>B/Mid</option><option>C</option></select>
+          </label>
+          <label class="control period"><span>Series window</span>
+            <select name="period" aria-describedby="period-reference">
+              <!-- PERIOD OPTIONS -->
+            </select>
+          </label>
+        </div>
+        <p class="subtext" id="period-reference"><!-- PERIOD REFERENCE --></p>
+        <div id="decision-content" aria-live="polite"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="copy" disabled>Copy both drills</button>
+          <button type="button" class="secondary" id="download" disabled>Download .txt</button>
+          <span id="export-status" role="status"></span>
+        </div>
+      </section>
+    </div>
+    <footer class="site-footer"><span>Local GRID sample · VCT Americas Lotus 11.00</span><span>Before the 12.05 map changes · Current-patch validation pending</span></footer>
+    <noscript>Enable JavaScript to explore the evidence and export the scrim plan.</noscript>
+  </main>
+</body>
+</html>
