@@ -16,8 +16,8 @@ ORIGIN_LABELS = {
 }
 PERIOD_LABELS = {
     "all": "All 11.00",
-    "pre": "Before NRG head-to-head",
-    "late": "NRG head-to-head and later",
+    "pre": "Before Aug 30 cutoff",
+    "late": "From Aug 30 cutoff",
 }
 PERIOD_REFERENCE = "Every opponent uses the Cloud9–NRG Lotus map start on Aug 30, 2025 (UTC) as the cutoff."
 
