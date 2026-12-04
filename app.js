@@ -106,7 +106,8 @@ function renderDecision(state) {
         `${escape(row.opening)} → ${row.site} (${row.series} series, ${row.rounds} round${row.rounds === 1 ? "" : "s"})`).join(" · ")}.</p>
         ${controls.opening.value === "Any" ? inspectOpenings(options.map(row => row.opening)) : ""}`;
     } else {
-      next = '<p class="escape">Broaden the series window or choose any opening to look for more support.</p>';
+      const openingAdvice = controls.opening.value === "Any" ? "" : " or choose any opening";
+      next = `<p class="escape">Broaden the series window${openingAdvice} to look for more support.</p>`;
     }
     block.innerHTML = withAliases(state, `<div class="warning"><h3>Hold the drill</h3>${escape(decision.reason)}</div>
       ${ties.length ? table(["Route", "Series", "Attack wins", "Plants by 0:50"], routeRows(ties)) : ""}
@@ -132,7 +133,7 @@ function renderDecision(state) {
     </div>
     <details class="disclosure"><summary>Attacker results &amp; drill instructions</summary>
       ${table(["Attacking team", "Series", "Attack wins", "Plants by 0:50"], routeRows(route.attackers))}
-      <p class="subtext">${route.plant_clock_unknown} missing plant clocks. Keep the same buy, lineup and defensive setup within each pair. Randomize variant order and conceal it from defense. Record assigned opening, observed contact, final site or no plant, first-kill side and the round result.</p>
+      <p class="subtext">${route.plant_clock_unknown} missing plant clocks. Keep the same buy, lineup and defensive setup within each pair. Follow the exported order and conceal it from defense. Record first contact, plant site and time (or no plant), first-kill side and the round result.</p>
     </details>`);
 }
 

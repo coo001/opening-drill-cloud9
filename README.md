@@ -13,6 +13,7 @@ open "$OPENING_DRILL/public/index.html"
 The HTML contains the code, styling and historical aggregates. It works over HTTPS and as a local file with JavaScript enabled. It has no runtime package, GRID checkout, web API or network dependency. For static hosting, use `"$OPENING_DRILL/public"` as the web root and serve `index.html`.
 
 - With NRG selected, inspect C Site to see the **A → C** variant and **C → C** control. The historical variant reached a plant in seven rounds across four series, with four wins and five plants by 0:50 remaining.
+- Use **Copy both drills** or **Download .txt** to get Pair 1–5 and Round 1–10. Each pair contains the variant and control. The seed shuffles which pairs start with the variant, with each starting order used in two or three pairs. The card header shows the seed, and every round has fields for observed contact, plant site and time, first-kill side and win. The same opponent, series window and resolved route reproduce the same assignments.
 - Switch to **Opponent defense → C-side observed** to see 32 defense rounds, 27 located contacts and eight C plants. The origin filter applies to the diagram. The card uses the whole opponent window.
 - Select **Leviatán Esports → Any opening** for an equal-support hold. Choose **Inspect A** to see the 0/3 timing warning, then download the card. The warning appears at the bottom of the text file.
 - The **Before Aug 30 cutoff** and **From Aug 30 cutoff** windows use the same Cloud9–NRG Lotus map start for every opponent. Use **All 11.00** to return to the full sample.
@@ -42,11 +43,12 @@ The server binds to loopback. Give it the absolute results path for local GRID m
 ```bash
 python3.14 -B "$OPENING_DRILL/serve.py" --results "$OPENING_DRILL/recomputed.json" --port 8772
 python3.14 -B "$OPENING_DRILL/verify_window.py"
+python3.14 -B "$OPENING_DRILL/verify_schedule.py"
 ```
 
-For the offline browser check, install Playwright and Chromium, then run `node "$OPENING_DRILL/check_public.cjs"` with `OPENING_DRILL_PLAYWRIGHT` set to the absolute path of the installed Playwright package if it is outside the checkout. The browser check exercises the flow, filters, hold, warning, clipboard and text download at desktop and mobile widths.
+For the offline browser check, install Playwright and Chromium, then run `node "$OPENING_DRILL/check_public.cjs"` with `OPENING_DRILL_PLAYWRIGHT` set to the absolute path of the installed Playwright package if it is outside the checkout. The browser check exercises the flow, filters, hold guidance, warning, clipboard and repeatable text downloads at desktop and mobile widths.
 
-PyCharm Community was used to inspect references to the shared window labels, run the failing check, edit the Python app code and pass the same check. Open the checkout as a PyCharm project, select a Python 3.14+ interpreter and choose **Opening Drill · series window labels**. [Evidence and commit](evidence/jetbrains.md)
+In PyCharm Community, run the shared **Opening Drill · seeded scrim schedule** configuration with a Python 3.14+ interpreter. It checks the card with fictional data. The evidence includes the failing run, the edited Python scheduler, a breakpoint in the first pair and the passing run. The **Opening Drill · series window labels** configuration checks the cutoff wording. [PyCharm evidence](evidence/jetbrains.md)
 
 ## License and data
 

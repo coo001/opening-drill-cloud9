@@ -1,5 +1,8 @@
 """Build browser and drill-export state from version-six aggregates."""
 
+from hashlib import sha256
+from random import Random
+
 from measure_plan_v4 import LANES, OPPONENTS, PERIODS, SITES, SITE_ZONES
 from measure_plan_v6 import decision_for
 
@@ -21,6 +24,26 @@ PERIOD_LABELS = {
 }
 PERIOD_REFERENCE = "Every opponent uses the Cloud9–NRG Lotus map start on Aug 30, 2025 (UTC) as the cutoff."
 
+
+def round_assignments(seed, opening, site):
+    """Assign one variant and one control within each of five pairs."""
+    rng = Random(seed)
+    # Counterbalance the two starting orders across the five pairs.
+    variant_first = [True, True, False, False, rng.random() < 0.5]
+    rng.shuffle(variant_first)
+    variant = f"Variant {opening}→{site}"
+    control = f"Control {SITE_ZONES[site]}→{site}"
+    lines = ["Round assignments (5 pairs, 10 rounds)"]
+    for pair, starts_with_variant in enumerate(variant_first, 1):
+        first = 2 * pair - 1
+        routes = (variant, control) if starts_with_variant else (control, variant)
+        lines.append(f"Pair {pair}")
+        lines.extend(f"  Round {number}: {route}" for number, route in enumerate(routes, first))
+        lines.extend(
+            f"  Record R{number}: contact ___ | plant site/time ___ | first-kill side ___ | win ___"
+            for number in (first, first + 1)
+        )
+    return lines
 
 
 def make_state(data, filters):
@@ -59,8 +82,10 @@ def make_state(data, filters):
             f"{e['team']} ({e['wins']}/{e['rounds']} wins, {e['plants_by_050']}/{e['rounds']} by 0:50)"
             for e in sample["attackers"]
         )
+        seed_key = f"Lotus 11.00|{period}|{opponent}|{zone}|{site}"
+        seed = int.from_bytes(sha256(seed_key.encode()).digest()[:8], "big")
         card = "\n".join((
-            f"Lotus 11.00 | vs {opponent} | {PERIOD_LABELS[period]}",
+            f"Lotus 11.00 | vs {opponent} | {PERIOD_LABELS[period]} | Seed: {seed}",
             *((PERIOD_REFERENCE,) if period != "all" else ()),
             f"Practice {zone} early pressure, finish {site}.",
             f"Control: {home} early pressure, finish {site}.",
@@ -72,9 +97,10 @@ def make_state(data, filters):
             historical,
             "Rehearse this rarely used switch and measure its timing in a 10-round feasibility pilot.",
             "Run five pairs with the same loadout, buy and defensive plan within each pair.",
-            "Randomize variant order within each pair and hide it from defense.",
+            "Hide the assigned order from defense.",
             f"Primary: target {site} planted by 0:50 remaining per assigned round. Other sites or no plant count as misses.",
-            "Record assignment, observed first contact, final site or no plant, first-kill side and round win.",
+            "Record the observed first contact, final plant site and time (or no plant), first-kill side and round win.",
+            *round_assignments(seed, zone, site),
         ))
 
     cast_comparison = []

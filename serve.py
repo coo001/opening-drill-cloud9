@@ -59,7 +59,7 @@ def build_state(data, filters, mode):
             card = state["card"]
             for original, alias in DEMO_ALIASES.items():
                 card = card.replace(original, alias)
-            state["card"] = "SYNTHETIC DEMO — fictional rounds\n" + card
+            state["card"] = "SYNTHETIC DEMO — fictional rounds | " + card
 
     if not selected and not decision["tied_routes"]:
         for site, candidate in decision["candidates"].items():
