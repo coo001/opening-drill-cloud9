@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Opening Drill · Cloud9 Lotus scouting</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root {
+  font: 16px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0b1117;
+  color: #eaf0f5;
+  --panel: #111b24;
+  --line: #2a3b48;
+  --muted: #adbdc9;
+  --cyan: #71e2f1;
+  --amber: #ffc380;
+  --violet: #d4b0ff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+strong, b { font-weight: 680; }
+.shell { width: min(100% - 72px, 1504px); margin-inline: auto; }
+.masthead { border-bottom: 1px solid var(--line); background: #0d151e; }
+.masthead-inner { min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.wordmark { display: inline-flex; align-items: center; gap: 12px; font-size: 1.125rem; font-weight: 750; color: inherit; text-decoration: none; white-space: nowrap; }
+.brand-mark { display: block; width: 21px; height: 21px; border: 2px solid var(--cyan); border-radius: 4px; position: relative; }
+.brand-mark::after { content: ""; position: absolute; inset: 4px; background: var(--cyan); clip-path: polygon(0 70%, 70% 0, 100% 0, 100% 30%, 30% 100%, 0 100%); }
+.header-context { color: var(--muted); font-size: .875rem; }
+.header-context span { color: #6c8292; padding-inline: 8px; }
+.finding { margin-top: 30px; padding: 21px 25px 17px; background: linear-gradient(118deg,#182b37,#131e28 70%); border: 1px solid #334a59; border-radius: 14px; }
+.eyebrow { font-size: .875rem; font-weight: 660; color: var(--cyan); letter-spacing: .075em; text-transform: uppercase; }
+h1 { font-size: clamp(1.7rem, 3.2vw, 3.25rem); letter-spacing: -.05em; line-height: 1.1; margin-top: 6px; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 10px; margin-top: 18px; }
+.metric { min-width: 0; padding: 11px 15px 12px; background: #0e1822; border: 1px solid #2d4352; border-radius: 8px; }
+.metric-label { display: block; font-size: .9375rem; font-weight: 620; }
+.metric-value { display: block; color: var(--cyan); font-size: clamp(2.2rem, 4vw, 3.35rem); letter-spacing: -.065em; line-height: 1.08; margin: 3px 0 6px; font-variant-numeric: tabular-nums; }
+.metric.away .metric-value { color: var(--amber); }
+.metric.gap .metric-value { color: #f2f6fa; }
+.bar { height: 4px; border-radius: 8px; overflow: hidden; background: #2a3b47; }
+.bar span { display: block; height: 100%; background: var(--cyan); }
+.away .bar span { background: var(--amber); }
+.interval { color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; font-size: .875rem; }
+.interval b { color: #e6f1f9; font-variant-numeric: tabular-nums; }
+.finding-footer { display: flex; align-items: center; gap: 10px 22px; justify-content: space-between; margin-top: 10px; }
+.finding-footer p, .subtext, .site-footer { font-size: .875rem; color: var(--muted); }
+.text-button { border: 0; background: transparent; color: var(--cyan); padding: 6px 0; text-align: left; font-size: .875rem; font-weight: 660; white-space: nowrap; }
+.text-button span { margin-left: 4px; }
+.compare { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.compare h3 { margin-top: 12px; }
+.compare .subtext { margin-top: 8px; }
+.table-scroll { overflow: auto; margin: 8px 0; }
+table { width: 100%; border-collapse: collapse; font-size: .875rem; text-align: left; }
+th, td { padding: 6px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+thead { color: var(--muted); }
+#site-outcomes th { white-space: normal; }
+tr.cloud9 { color: var(--cyan); }
+.workspace { display: grid; grid-template-columns: 1.18fr 1fr; gap: 16px; align-items: start; margin: 16px 0; }
+.panel { min-width: 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; }
+.panel-heading, .sample-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { font-size: 1.5rem; line-height: 1.18; letter-spacing: -.035em; margin-top: 3px; }
+h3 { font-size: 1rem; }
+.control { min-width: 0; display: grid; gap: 3px; align-content: start; font-size: .875rem; font-weight: 620; color: var(--muted); }
+select { appearance: none; min-height: 39px; width: 100%; min-width: 0; padding: 6px 27px 6px 9px; color: #eaf0f5; background: linear-gradient(45deg,transparent 50%,#a7bfcc 50%) right 14px center/5px 5px no-repeat, linear-gradient(135deg,#a7bfcc 50%,transparent 50%) right 9px center/5px 5px no-repeat, #0c151e; border: 1px solid #3a5060; border-radius: 6px; }
+.sample-summary { min-height: 38px; margin: 6px 0 8px; }
+#origin-control { flex: 0 0 auto; min-width: 10.5rem; }
+#flow-summary { font-size: .875rem; color: var(--muted); }
+.flow-board { position: relative; height: 248px; border: 1px solid #293d4c; border-radius: 8px; overflow: hidden; background: repeating-linear-gradient(0deg,transparent 0 25px,#263b493b 25px 26px), repeating-linear-gradient(90deg,transparent 0 25px,#263b493b 25px 26px), #0b151e; }
+#flow-lines, #flow-zones { position: absolute; inset: 0; width: 100%; height: 100%; }
+.diagram-label { position: absolute; left: 11px; color: #bacbd6; text-transform: uppercase; letter-spacing: .085em; font-size: .75rem; font-weight: 650; z-index: 1; pointer-events: none; }
+.diagram-label.to { top: 8px; }
+.diagram-label.from { bottom: 8px; }
+[data-site], [data-contact] { position: absolute; transform: translate(-50%,-50%); min-width: 88px; display: flex; justify-content: center; align-items: center; column-gap: 6px; padding: 6px 8px; border-radius: 5px; border: 1px solid #536c7c; background: #152633; color: #e6eef5; white-space: nowrap; font-size: .875rem; }
+[data-site] { min-height: 42px; }
+[data-site][aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); background: #102b35; box-shadow: 0 0 0 3px #64dbea29; }
+[data-site]:hover { border-color: #e8f4f9; }
+[data-contact] { background: #101d28; color: #b3c3ce; }
+[data-site] strong, [data-contact] strong { font-variant-numeric: tabular-nums; }
+.origin { position: absolute; transform: translate(-50%,-50%); color: var(--violet); font-size: 1.35rem; line-height: 1; }
+.origin-c { left: 9%; top: 60%; }
+.origin-b { left: 43%; top: 16%; }
+.legend, .route-summary { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; font-size: .875rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.swatch, .thickness i { width: 19px; height: 0; display: inline-block; border-top: 2px solid #89a5b8; }
+.swatch.variant-line { border-color: var(--cyan); }
+.swatch.control-line { border-color: var(--amber); border-top-style: dashed; }
+.thickness i { width: 11px; border-top-width: 1px; }
+.thickness i:nth-child(2) { border-top-width: 3px; }
+.thickness i:nth-child(3) { border-top-width: 5px; }
+.route-summary { margin-top: 10px; color: #e3eef6; }
+.site-footer { border-top: 1px solid var(--line); padding: 11px 0 18px; display: flex; flex-wrap: wrap; gap: 4px 25px; justify-content: space-between; }
+.disclosure { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--line); }
+.disclosure summary { cursor: pointer; color: #cce3ef; width: fit-content; font-size: .875rem; font-weight: 640; }
+.disclosure .subtext { margin-top: 7px; }
+.status { flex: none; font-size: .875rem; font-weight: 670; color: var(--cyan); border: 1px solid #3a6978; background: #142e3a; padding: 4px 9px; border-radius: 20px; }
+.status.hold { color: var(--amber); border-color: #725539; background: #31261c; }
+.filters { display: grid; grid-template-columns: 1fr .8fr 1.25fr; gap: 8px; margin: 14px 0; }
+.variants { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.variant { min-width: 0; border: 1px solid #39707c; border-radius: 7px; padding: 9px 11px; background: #112933; }
+.variant.control-variant { border-color: #6e573c; background: #27231f; }
+.variant span { display: block; color: var(--cyan); font-size: .875rem; font-weight: 670; }
+.variant.control-variant span { color: var(--amber); }
+.variant strong { display: block; font-size: 1.35rem; letter-spacing: -.035em; }
+.variant p { font-size: .875rem; color: var(--muted); }
+.evidence { font-size: .875rem; margin: 10px 0 3px; color: var(--muted); }
+.evidence strong { color: #f0f4f8; }
+.pilot { border-left: 2px solid #5c899e; padding-left: 9px; margin-top: 10px; font-size: .875rem; }
+.pilot h3 { margin-bottom: 3px; }
+.pilot p + p { margin-top: 5px; }
+.warning, .alert { border: 1px solid #7c5b3d; background: #2e231c; color: #ffcf9e; border-radius: 7px; padding: 8px 10px; margin: 8px 0; font-size: .875rem; }
+.escape { margin: 8px 0; color: var(--muted); font-size: .875rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 13px; }
+.primary, .secondary { min-height: 39px; border: 1px solid transparent; padding: 6px 11px; border-radius: 6px; font-weight: 680; font-size: .875rem; }
+.primary { background: var(--cyan); color: #0a1720; }
+.primary:hover:not(:disabled) { background: #a4f2fa; }
+.secondary { border-color: #4f6573; background: #182732; color: #e2edf4; }
+.secondary:hover:not(:disabled) { border-color: var(--cyan); }
+#export-status { font-size: .875rem; color: var(--cyan); }
+@media (max-width: 1120px) {
+  .workspace { grid-template-columns: 1fr 1fr; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters .period { grid-column: 1 / -1; }
+}
+@media (max-width: 810px) {
+  .shell { width: calc(100% - 32px); }
+  .workspace { grid-template-columns: 1fr; }
+  .filters { grid-template-columns: 1fr .8fr 1.25fr; }
+  .filters .period { grid-column: auto; }
+  .flow-board { height: 230px; }
+}
+@media (max-width: 490px) {
+  .masthead-inner { min-height: 52px; }
+  .wordmark { gap: 7px; }
+  .header-context { font-size: .75rem; }
+  .header-context span { padding-inline: 2px; }
+  .finding { margin-top: 14px; padding: 13px 12px 10px; }
+  .metric { padding: 8px; }
+  .metric-label { font-size: .875rem; }
+  .metric-value { font-size: 2.125rem; }
+  .metrics { grid-template-columns: 1fr 1fr; margin-top: 12px; gap: 6px; }
+  .metric.gap { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
+  .gap .metric-value { grid-row: span 2; justify-self: end; white-space: nowrap; font-size: clamp(1.55rem, 7vw, 2rem); }
+  .gap .interval { grid-row: 2; }
+  .finding-footer { display: block; margin-top: 8px; }
+  .finding-footer .text-button { padding-bottom: 0; }
+  .panel { padding: 12px; }
+  .sample-summary { flex-wrap: wrap; }
+  #site-outcomes table { min-width: 36rem; }
+  .flow-board { height: 198px; }
+  [data-site], [data-contact] { min-width: 66px; column-gap: 3px; padding-inline: 5px; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters .period { grid-column: 1 / -1; }
+}
+
+.origin-key { color: var(--violet); font-size: 1.125rem; font-style: normal; line-height: 1; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="wordmark" href="index.html" aria-label="Opening Drill home"><span class="brand-mark" aria-hidden="true"></span>Opening Drill</a>
+      <span class="header-context">VCT Americas <span aria-hidden="true">/</span> VALORANT</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="finding" aria-labelledby="headline">
+      <p class="eyebrow">Cloud9 self-scout · Lotus 11.00</p>
+      <h1 id="headline">First contact &amp; the C plant</h1>
+      <div class="metrics" aria-label="Cloud9 C plant rates and observed gap">
+        <div class="metric">
+          <span class="metric-label">C plants after first contact at C</span>
+          <strong class="metric-value" id="local-rate">—</strong>
+          <div class="bar" aria-hidden="true"><span id="local-bar"></span></div>
+        </div>
+        <div class="metric away">
+          <span class="metric-label">C plants after first contact outside C</span>
+          <strong class="metric-value" id="away-rate">—</strong>
+          <div class="bar" aria-hidden="true"><span id="away-bar"></span></div>
+        </div>
+        <div class="metric gap">
+          <span class="metric-label">Observed gap</span>
+          <strong class="metric-value" id="c-gap">—</strong>
+          <span class="interval"><b id="c-interval">—</b> <span>95% series bootstrap</span></span>
+        </div>
+      </div>
+      <div class="finding-footer">
+        <p id="sample-note">Loading the Lotus 11.00 sample…</p>
+        <button class="text-button" id="compare-button" type="button" aria-expanded="false" aria-controls="compare">Compare 4 teams <span aria-hidden="true">▾</span></button>
+      </div>
+      <div id="compare" class="compare" hidden></div>
+    </section>
+
+    <p id="request-error" class="alert" role="alert" hidden></p>
+    <div class="workspace">
+      <section class="panel flow-panel" aria-labelledby="flow-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Round evidence</p>
+            <h2 id="flow-heading">Contact to plant</h2>
+          </div>
+          <label class="control diagram-source"><span>Flow sample</span>
+            <select name="source">
+              <option value="cloud9">Cloud9 attack</option>
+              <option value="opponent">Opponent defense</option>
+            </select>
+          </label>
+        </div>
+        <div class="sample-summary"><p id="flow-summary"></p>
+          <label class="control" id="origin-control" hidden><span>Shear origin</span>
+            <select name="origin">
+              <option value="any">All origins</option>
+              <option value="c">C-side observed</option>
+              <option value="b">B-side observed</option>
+              <option value="without_c">C-side unobserved</option>
+            </select>
+          </label>
+        </div>
+        <div class="flow-board" id="flow-board">
+          <span class="diagram-label to">Plant site</span>
+          <canvas id="flow-lines" aria-hidden="true"></canvas>
+          <div id="flow-zones">
+            <button type="button" data-site="C"><span>C Site</span><strong>—</strong></button>
+            <button type="button" data-site="B"><span>B Site</span><strong>—</strong></button>
+            <button type="button" data-site="A"><span>A Site</span><strong>—</strong></button>
+            <div data-contact="C"><span>C</span><strong>—</strong></div>
+            <div data-contact="B"><span>B / Mid</span><strong>—</strong></div>
+            <div data-contact="A"><span>A</span><strong>—</strong></div>
+            <span class="origin origin-c" id="origin-c" hidden>◇</span>
+            <span class="origin origin-b" id="origin-b" hidden>◇</span>
+          </div>
+          <span class="diagram-label from">First contact</span>
+        </div>
+        <div class="legend" aria-label="Flow diagram legend">
+          <span><i class="swatch variant-line"></i>Variant</span>
+          <span><i class="swatch control-line"></i>Control</span>
+          <span><i class="swatch other-line"></i>Other routes</span>
+          <span id="origin-legend" hidden><i class="origin-key" aria-hidden="true">◇</i>Shear cast origin</span>
+          <span class="thickness" aria-label="Line thickness examples: 1, 3, and 9 rounds"><i></i>1 <i></i>3 <i></i>9 rounds</span>
+        </div>
+        <div class="route-summary" id="route-summary" aria-live="polite"></div>
+        <p class="subtext" id="flow-scope"></p>
+        <details class="disclosure"><summary>Site outcomes &amp; diagram method</summary><div id="site-outcomes"></div></details>
+      </section>
+
+      <section class="panel scrim-panel" aria-labelledby="scrim-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Five pairs · ten rounds</p>
+            <h2 id="scrim-heading">Scrim plan</h2>
+          </div>
+          <span id="decision-badge" class="status">Loading</span>
+        </div>
+        <div class="filters">
+          <label class="control"><span>Opponent</span>
+            <select name="opponent"><option value="NRG">NRG</option><option value="Sentinels">Sentinels</option><option value="Leviatán Esports">Leviatán Esports</option></select>
+          </label>
+          <label class="control"><span>Opening</span>
+            <select name="opening"><option value="Any">Any opening</option><option>A</option><option>B/Mid</option><option>C</option></select>
+          </label>
+          <label class="control period"><span>Series window</span>
+            <select name="period" aria-describedby="period-reference">
+              <option value="all">All 11.00</option>
+              <option value="pre">Before Aug 30 cutoff</option>
+              <option value="late">From Aug 30 cutoff</option>
+            </select>
+          </label>
+        </div>
+        <p class="subtext" id="period-reference">Every opponent uses the Cloud9–NRG Lotus map start on Aug 30, 2025 (UTC) as the cutoff.</p>
+        <div id="decision-content" aria-live="polite"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="copy" disabled>Copy both drills</button>
+          <button type="button" class="secondary" id="download" disabled>Download .txt</button>
+          <span id="export-status" role="status"></span>
+        </div>
+      </section>
+    </div>
+    <footer class="site-footer"><span>GRID match aggregates · VCT Americas Lotus 11.00</span><span>Before the 12.05 map changes · Current-patch validation pending</span></footer>
+    <noscript>Enable JavaScript to explore the evidence and export the scrim plan.</noscript>
+  </main>
+<script id="opening-drill-data" type="application/json">{"finding":{"predictability":{"Cloud9":{"c_contact_to_c":[9,10],"away_contact_to_c":[4,27],"c_gap_pp":75.2,"attack_rounds":79,"attack_series":7,"blind_hits":9,"contact_cue_hits":20,"same_zone_hits":19,"rounds":30,"cue_minus_blind_pp":36.7,"bootstrap":{"c_gap":{"interval_95_pp":[49.5,93.1],"valid_draws":2000},"gain":{"interval_95_pp":[13.6,54.8]}}},"NRG":{"c_contact_to_c":[11,17],"away_contact_to_c":[3,27],"c_gap_pp":53.6,"attack_rounds":62,"attack_series":6,"blind_hits":14,"contact_cue_hits":19,"same_zone_hits":18,"rounds":34,"cue_minus_blind_pp":14.7,"bootstrap":{"c_gap":{"interval_95_pp":[31.2,67.2],"valid_draws":2000},"gain":{"interval_95_pp":[-7.4,31.0]}}},"Sentinels":{"c_contact_to_c":[2,9],"away_contact_to_c":[5,26],"c_gap_pp":3.0,"attack_rounds":57,"attack_series":6,"blind_hits":11,"contact_cue_hits":12,"same_zone_hits":13,"rounds":22,"cue_minus_blind_pp":4.5,"bootstrap":{"c_gap":{"interval_95_pp":[-16.7,28.9],"valid_draws":1968},"gain":{"interval_95_pp":[0.0,17.6]}}},"Leviatán Esports":{"c_contact_to_c":[5,10],"away_contact_to_c":[5,22],"c_gap_pp":27.3,"attack_rounds":52,"attack_series":5,"blind_hits":10,"contact_cue_hits":10,"same_zone_hits":11,"rounds":22,"cue_minus_blind_pp":0.0,"bootstrap":{"c_gap":{"interval_95_pp":[-29.5,83.3],"valid_draws":2000},"gain":{"interval_95_pp":[-30.8,27.8]}}}},"bootstrap":{"draws":2000}},"periods":{"all":{"cloud9":{"label":"Cloud9 attack","rounds":79,"series":7,"origin_filter":"any","origins":[],"contact":{"A":20,"B/Mid":7,"C":10},"plants":{"A":30,"B":14,"C":21},"routes":{"A":{"A":9,"B/Mid":2,"C":0},"B":{"A":5,"B/Mid":1,"C":0},"C":{"A":3,"B/Mid":1,"C":9}}},"opponents":{"NRG":{"decisions":{"Any":{"decision":{"selected":{"opening":"A","site":"C"},"reason":"","tied_routes":[],"warnings":[],"opponent_route":{"rounds":7,"series":4,"wins":4,"plants_by_050":5,"plant_clock_unknown":0,"attackers":[{"team":"Cloud9","rounds":1,"series":1,"wins":0,"plants_by_050":1},{"team":"G2 Esports","rounds":2,"series":1,"wins":2,"plants_by_050":1},{"team":"Leviatán Esports","rounds":2,"series":1,"wins":1,"plants_by_050":1},{"team":"Sentinels","rounds":2,"series":1,"wins":1,"plants_by_050":2}]}},"focus":"C","card":"Lotus 11.00 | vs NRG | All 11.00\nPractice A early pressure, finish C.\nControl: C early pressure, finish C.\nCloud9 C plants: 9/10 after local contact, 4/27 after away contact.\nAttackers vs NRG: 7 rounds that reached a plant on this route across 4 series, 4/7 attack wins, 5/7 plants by 0:50.\nAttack teams: Cloud9 (0/1 wins, 1/1 by 0:50), G2 Esports (2/2 wins, 1/2 by 0:50), Leviatán Esports (1/2 wins, 1/2 by 0:50), Sentinels (1/2 wins, 2/2 by 0:50). Clock missing in 0 matching rounds.\nCloud9 history at C: away contact 1/4 attack wins and 2/4 plants by 0:50. Local contact 5/9 attack wins and 4/9 plants by 0:50.\nRehearse this rarely used switch and measure its timing in a 10-round feasibility pilot.\nRun five pairs with the same loadout, buy and defensive plan within each pair.\nRandomize variant order within each pair and hide it from defense.\nPrimary: target C planted by 0:50 remaining per assigned round. Other sites or no plant count as misses.\nRecord assignment, observed first contact, final site or no plant, first-kill side and round win.","hold_options":[],"opponent_rounds":67},"A":{"decision":{"selected":{"opening":"A","site":"C"},"reason":"","tied_routes":[],"warnings":[],"opponent_route":{"rounds":7,"series":4,"wins":4,"plants_by_050":5,"plant_clock_unknown":0,"attackers":[{"team":"Cloud9","rounds":1,"series":1,"wins":0,"plants_by_050":1},{"team":"G2 Esports","rounds":2,"series":1,"wins":2,"plants_by_050":1},{"team":"Leviatán Esports","rounds":2,"series":1,"wins":1,"plants_by_050":1},{"team":"Sentinels","rounds":2,"series":1,"wins":1,"plants_by_050":2}]}},"focus":"C","card":"Lotus 11.00 | vs NRG | All 11.00\nPractice A early pressure, finish C.\nControl: C early pressure, finish C.\nCloud9 C plants: 9/10 after local contact, 4/27 after away contact.\nAttackers vs NRG: 7 rounds that reached a plant on this route across 4 series, 4/7 attack wins, 5/7 plants by 0:50.\nAttack teams: Cloud9 (0/1 wins, 1/1 by 0:50), G2 Esports (2/2 wins, 1/2 by 0:50), Leviatán Esports (1/2 wins, 1/2 by 0:50), Sentinels (1/2 wins, 2/2 by 0:50). Clock missing in 0 matching rounds.\nCloud9 history at C: away contact 1/4 attack wins and 2/4 plants by 0:50. Local contact 5/9 attack wins and 4/9 plants by 0:50.\nRehearse this rarely used switch and measure its timing in a 10-round feasibility pilot.\nRun five pairs with the same loadout, buy and defensive plan within each pair.\nRandomize variant order within each pair and hide it from defense.\nPrimary: target C planted by 0:50 remaining per assigned round. Other sites or no plant count as misses.\nRecord assignment, observed first contact, final site or no plant, first-kill side and round win.","hold_options":[],"opponent_rounds":67},"B/Mid":{"decision":{"selected":{"opening":"B/Mid","site":"A"},"reason":"","tied_routes":[],"warnings":[{"title":"Head-to-head sensitive","detail":"B/Mid → A has 2 supporting series, and 1 when Cloud9–NRG series are removed from both samples. The drill then goes on hold."},{"title":"Small timing sample","detail":"Primary metric: 1/2 by 0:50 on this route. A few observed rounds give limited timing evidence."}],"opponent_route":{"rounds":2,"series":2,"wins":2,"plants_by_050":1,"plant_clock_unknown":0,"attackers":[{"team":"Cloud9","rounds":1,"series":1,"wins":1,"plants_by_050":0},{"team":"MIBR","rounds":1,"series":1,"wins":1,"plants_by_050":1}]}},"focus":"A","card":"Lotus 11.00 | vs NRG | All 11.00\nPractice B/Mid early pressure, finish A.\nControl: A early pressure, finish A.\nCloud9 A plants: 9/20 after local contact, 2/17 after away contact.\nAttackers vs NRG: 2 rounds that reached a plant on this route across 2 series, 2/2 attack wins, 1/2 plants by 0:50.\nAttack teams: Cloud9 (1/1 wins, 0/1 by 0:50), MIBR (1/1 wins, 1/1 by 0:50). Clock missing in 0 matching rounds.\nHead-to-head sensitive: B/Mid → A has 2 supporting series, and 1 when Cloud9–NRG series are removed from both samples. The drill then goes on hold.\nCloud9 history at A: away contact 1/2 attack wins and 1/2 plants by 0:50. Local contact 7/9 attack wins and 2/9 plants by 0:50.\nRehearse this rarely used switch and measure its timing in a 10-round feasibility pilot.\nRun five pairs with the same loadout, buy and defensive plan within each pair.\nRandomize variant order within each pair and hide it from defense.\nPrimary: target A planted by 0:50 remaining per assigned round. Other sites or no plant count as misses.\nRecord assignment, observed first contact, final site or no plant, first-kill side and round win.\nSmall timing sample: Primary metric: 1/2 by 0:50 on this route. A few observed rounds give limited timing evidence.","hold_options":[],"opponent_rounds":67},"C":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"C","series":1,"rounds":1}],"opponent_rounds":67}},"maps":{"any":{"label":"Attackers vs NRG · all defense rounds","rounds":67,"series":6,"origin_filter":"any","origins":[{"zone":"C","rounds":32},{"zone":"B","rounds":22}],"contact":{"A":28,"B/Mid":11,"C":9},"plants":{"A":17,"B":10,"C":18},"routes":{"A":{"A":9,"B/Mid":2,"C":1},"B":{"A":4,"B/Mid":2,"C":2},"C":{"A":7,"B/Mid":1,"C":3}}},"c":{"label":"Attackers vs NRG · C-side Shear origin observed","rounds":32,"series":6,"origin_filter":"c","origins":[{"zone":"C","rounds":32}],"contact":{"A":17,"B/Mid":5,"C":5},"plants":{"A":8,"B":5,"C":8},"routes":{"A":{"A":6,"B/Mid":0,"C":1},"B":{"A":2,"B/Mid":2,"C":1},"C":{"A":3,"B/Mid":0,"C":2}}},"b":{"label":"Attackers vs NRG · B-side Shear origin observed","rounds":22,"series":6,"origin_filter":"b","origins":[{"zone":"B","rounds":22}],"contact":{"A":9,"B/Mid":2,"C":2},"plants":{"A":6,"B":3,"C":7},"routes":{"A":{"A":4,"B/Mid":1,"C":0},"B":{"A":1,"B/Mid":0,"C":1},"C":{"A":2,"B/Mid":0,"C":1}}},"without_c":{"label":"Attackers vs NRG · C-side Shear origin unobserved","rounds":35,"series":6,"origin_filter":"without_c","origins":[],"contact":{"A":11,"B/Mid":6,"C":4},"plants":{"A":9,"B":5,"C":10},"routes":{"A":{"A":3,"B/Mid":2,"C":0},"B":{"A":2,"B/Mid":0,"C":1},"C":{"A":4,"B/Mid":1,"C":1}}}}},"Sentinels":{"decisions":{"Any":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"B/Mid","series":1,"rounds":1},{"site":"A","opening":"C","series":1,"rounds":1},{"site":"C","opening":"A","series":1,"rounds":1}],"opponent_rounds":65},"A":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"C","opening":"A","series":1,"rounds":1}],"opponent_rounds":65},"B/Mid":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"B/Mid","series":1,"rounds":1}],"opponent_rounds":65},"C":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"C","series":1,"rounds":1}],"opponent_rounds":65}},"maps":{"any":{"label":"Attackers vs Sentinels · all defense rounds","rounds":65,"series":6,"origin_filter":"any","origins":[],"contact":{"A":17,"B/Mid":5,"C":11},"plants":{"A":19,"B":10,"C":14},"routes":{"A":{"A":7,"B/Mid":1,"C":1},"B":{"A":2,"B/Mid":0,"C":0},"C":{"A":1,"B/Mid":0,"C":6}}}}},"Leviatán Esports":{"decisions":{"Any":{"decision":{"selected":null,"reason":"The top openings have equal opponent support. Review both routes before choosing a drill.","tied_routes":[{"opening":"A","site":"C","rounds":3,"series":3,"wins":2,"plants_by_050":0},{"opening":"B/Mid","site":"C","rounds":3,"series":3,"wins":0,"plants_by_050":2}],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":54},"A":{"decision":{"selected":{"opening":"A","site":"C"},"reason":"","tied_routes":[],"warnings":[{"title":"No observed plant by 0:50","detail":"Primary metric: 0/3 by 0:50 on this route. Treat the pair as a timing feasibility test."}],"opponent_route":{"rounds":3,"series":3,"wins":2,"plants_by_050":0,"plant_clock_unknown":0,"attackers":[{"team":"100 Thieves","rounds":1,"series":1,"wins":0,"plants_by_050":0},{"team":"Cloud9","rounds":1,"series":1,"wins":1,"plants_by_050":0},{"team":"NRG","rounds":1,"series":1,"wins":1,"plants_by_050":0}]}},"focus":"C","card":"Lotus 11.00 | vs Leviatán Esports | All 11.00\nPractice A early pressure, finish C.\nControl: C early pressure, finish C.\nCloud9 C plants: 9/10 after local contact, 4/27 after away contact.\nAttackers vs Leviatán Esports: 3 rounds that reached a plant on this route across 3 series, 2/3 attack wins, 0/3 plants by 0:50.\nAttack teams: 100 Thieves (0/1 wins, 0/1 by 0:50), Cloud9 (1/1 wins, 0/1 by 0:50), NRG (1/1 wins, 0/1 by 0:50). Clock missing in 0 matching rounds.\nCloud9 history at C: away contact 1/4 attack wins and 2/4 plants by 0:50. Local contact 5/9 attack wins and 4/9 plants by 0:50.\nRehearse this rarely used switch and measure its timing in a 10-round feasibility pilot.\nRun five pairs with the same loadout, buy and defensive plan within each pair.\nRandomize variant order within each pair and hide it from defense.\nPrimary: target C planted by 0:50 remaining per assigned round. Other sites or no plant count as misses.\nRecord assignment, observed first contact, final site or no plant, first-kill side and round win.\nNo observed plant by 0:50: Primary metric: 0/3 by 0:50 on this route. Treat the pair as a timing feasibility test.","hold_options":[],"opponent_rounds":54},"B/Mid":{"decision":{"selected":{"opening":"B/Mid","site":"C"},"reason":"","tied_routes":[],"warnings":[{"title":"Zero observed wins","detail":"Attackers that reached a plant on this route won 0/3. Compare A → C (2/3 attack wins; 0/3 by 0:50)."},{"title":"Small timing sample","detail":"Primary metric: 2/3 by 0:50 on this route. A few observed rounds give limited timing evidence."}],"opponent_route":{"rounds":3,"series":3,"wins":0,"plants_by_050":2,"plant_clock_unknown":0,"attackers":[{"team":"Cloud9","rounds":1,"series":1,"wins":0,"plants_by_050":1},{"team":"KRÜ Esports","rounds":1,"series":1,"wins":0,"plants_by_050":0},{"team":"MIBR","rounds":1,"series":1,"wins":0,"plants_by_050":1}]}},"focus":"C","card":"Lotus 11.00 | vs Leviatán Esports | All 11.00\nPractice B/Mid early pressure, finish C.\nControl: C early pressure, finish C.\nCloud9 C plants: 9/10 after local contact, 4/27 after away contact.\nAttackers vs Leviatán Esports: 3 rounds that reached a plant on this route across 3 series, 0/3 attack wins, 2/3 plants by 0:50.\nAttack teams: Cloud9 (0/1 wins, 1/1 by 0:50), KRÜ Esports (0/1 wins, 0/1 by 0:50), MIBR (0/1 wins, 1/1 by 0:50). Clock missing in 0 matching rounds.\nCloud9 history at C: away contact 1/4 attack wins and 2/4 plants by 0:50. Local contact 5/9 attack wins and 4/9 plants by 0:50.\nRehearse this rarely used switch and measure its timing in a 10-round feasibility pilot.\nRun five pairs with the same loadout, buy and defensive plan within each pair.\nRandomize variant order within each pair and hide it from defense.\nPrimary: target C planted by 0:50 remaining per assigned round. Other sites or no plant count as misses.\nRecord assignment, observed first contact, final site or no plant, first-kill side and round win.\nZero observed wins: Attackers that reached a plant on this route won 0/3. Compare A → C (2/3 attack wins; 0/3 by 0:50).\nSmall timing sample: Primary metric: 2/3 by 0:50 on this route. A few observed rounds give limited timing evidence.","hold_options":[],"opponent_rounds":54},"C":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"C","series":1,"rounds":1}],"opponent_rounds":54}},"maps":{"any":{"label":"Attackers vs Leviatán Esports · all defense rounds","rounds":54,"series":5,"origin_filter":"any","origins":[],"contact":{"A":17,"B/Mid":9,"C":3},"plants":{"A":11,"B":14,"C":14},"routes":{"A":{"A":3,"B/Mid":0,"C":1},"B":{"A":5,"B/Mid":5,"C":1},"C":{"A":3,"B/Mid":3,"C":1}}}}}},"outcomes":{"A":{"home_to_site":{"rounds":9,"series":5,"wins":7,"plants_by_050":2,"first_kill_attack":7,"first_kill_defense":2,"first_kill_unknown":0},"away_to_site":{"rounds":2,"series":2,"wins":1,"plants_by_050":1,"first_kill_attack":0,"first_kill_defense":2,"first_kill_unknown":0},"away_to_other_site":{"rounds":11,"series":7,"wins":6,"plants_by_050":6,"first_kill_attack":3,"first_kill_defense":8,"first_kill_unknown":0},"away_without_plant":{"rounds":4,"series":4,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":4,"first_kill_unknown":0}},"B":{"home_to_site":{"rounds":1,"series":1,"wins":1,"plants_by_050":1,"first_kill_attack":1,"first_kill_defense":0,"first_kill_unknown":0},"away_to_site":{"rounds":5,"series":4,"wins":3,"plants_by_050":3,"first_kill_attack":3,"first_kill_defense":2,"first_kill_unknown":0},"away_to_other_site":{"rounds":21,"series":7,"wins":13,"plants_by_050":7,"first_kill_attack":11,"first_kill_defense":10,"first_kill_unknown":0},"away_without_plant":{"rounds":4,"series":4,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":4,"first_kill_unknown":0}},"C":{"home_to_site":{"rounds":9,"series":6,"wins":5,"plants_by_050":4,"first_kill_attack":2,"first_kill_defense":7,"first_kill_unknown":0},"away_to_site":{"rounds":4,"series":3,"wins":1,"plants_by_050":2,"first_kill_attack":2,"first_kill_defense":2,"first_kill_unknown":0},"away_to_other_site":{"rounds":17,"series":7,"wins":12,"plants_by_050":7,"first_kill_attack":11,"first_kill_defense":6,"first_kill_unknown":0},"away_without_plant":{"rounds":6,"series":5,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":6,"first_kill_unknown":0}}},"casts":[{"label":"C-side Shear origin observed","rounds":32,"away_contacts":22,"contacts":27,"c_after_away":3,"known_plants_after_away":13},{"label":"C-side Shear origin unobserved","rounds":35,"away_contacts":17,"contacts":21,"c_after_away":5,"known_plants_after_away":12}]},"pre":{"cloud9":{"label":"Cloud9 attack","rounds":67,"series":6,"origin_filter":"any","origins":[],"contact":{"A":14,"B/Mid":5,"C":9},"plants":{"A":25,"B":11,"C":19},"routes":{"A":{"A":6,"B/Mid":1,"C":0},"B":{"A":3,"B/Mid":1,"C":0},"C":{"A":2,"B/Mid":1,"C":8}}},"opponents":{"NRG":{"decisions":{"Any":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"B/Mid","series":1,"rounds":1},{"site":"A","opening":"C","series":1,"rounds":1},{"site":"C","opening":"A","series":1,"rounds":2},{"site":"C","opening":"B/Mid","series":1,"rounds":1}],"opponent_rounds":34},"A":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"C","opening":"A","series":1,"rounds":2}],"opponent_rounds":34},"B/Mid":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"B/Mid","series":1,"rounds":1},{"site":"C","opening":"B/Mid","series":1,"rounds":1}],"opponent_rounds":34},"C":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"C","series":1,"rounds":1}],"opponent_rounds":34}},"maps":{"any":{"label":"Attackers vs NRG · all defense rounds","rounds":34,"series":3,"origin_filter":"any","origins":[{"zone":"C","rounds":14},{"zone":"B","rounds":15}],"contact":{"A":10,"B/Mid":6,"C":6},"plants":{"A":7,"B":5,"C":9},"routes":{"A":{"A":2,"B/Mid":1,"C":1},"B":{"A":1,"B/Mid":1,"C":2},"C":{"A":2,"B/Mid":1,"C":2}}},"c":{"label":"Attackers vs NRG · C-side Shear origin observed","rounds":14,"series":3,"origin_filter":"c","origins":[{"zone":"C","rounds":14}],"contact":{"A":5,"B/Mid":2,"C":4},"plants":{"A":3,"B":2,"C":3},"routes":{"A":{"A":1,"B/Mid":0,"C":1},"B":{"A":0,"B/Mid":1,"C":1},"C":{"A":1,"B/Mid":0,"C":1}}},"b":{"label":"Attackers vs NRG · B-side Shear origin observed","rounds":15,"series":3,"origin_filter":"b","origins":[{"zone":"B","rounds":15}],"contact":{"A":5,"B/Mid":1,"C":2},"plants":{"A":3,"B":3,"C":4},"routes":{"A":{"A":2,"B/Mid":0,"C":0},"B":{"A":1,"B/Mid":0,"C":1},"C":{"A":0,"B/Mid":0,"C":1}}},"without_c":{"label":"Attackers vs NRG · C-side Shear origin unobserved","rounds":20,"series":3,"origin_filter":"without_c","origins":[],"contact":{"A":5,"B/Mid":4,"C":2},"plants":{"A":4,"B":3,"C":6},"routes":{"A":{"A":1,"B/Mid":1,"C":0},"B":{"A":1,"B/Mid":0,"C":1},"C":{"A":1,"B/Mid":1,"C":1}}}}},"Sentinels":{"decisions":{"Any":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"B/Mid","series":1,"rounds":1},{"site":"A","opening":"C","series":1,"rounds":1},{"site":"C","opening":"A","series":1,"rounds":1}],"opponent_rounds":60},"A":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"C","opening":"A","series":1,"rounds":1}],"opponent_rounds":60},"B/Mid":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"B/Mid","series":1,"rounds":1}],"opponent_rounds":60},"C":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"C","series":1,"rounds":1}],"opponent_rounds":60}},"maps":{"any":{"label":"Attackers vs Sentinels · all defense rounds","rounds":60,"series":5,"origin_filter":"any","origins":[],"contact":{"A":15,"B/Mid":5,"C":10},"plants":{"A":17,"B":9,"C":13},"routes":{"A":{"A":6,"B/Mid":1,"C":1},"B":{"A":1,"B/Mid":0,"C":0},"C":{"A":1,"B/Mid":0,"C":6}}}}},"Leviatán Esports":{"decisions":{"Any":{"decision":{"selected":null,"reason":"The top openings have equal opponent support. Review both routes before choosing a drill.","tied_routes":[{"opening":"A","site":"C","rounds":3,"series":3,"wins":2,"plants_by_050":0},{"opening":"B/Mid","site":"C","rounds":3,"series":3,"wins":0,"plants_by_050":2}],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":54},"A":{"decision":{"selected":{"opening":"A","site":"C"},"reason":"","tied_routes":[],"warnings":[{"title":"No observed plant by 0:50","detail":"Primary metric: 0/3 by 0:50 on this route. Treat the pair as a timing feasibility test."}],"opponent_route":{"rounds":3,"series":3,"wins":2,"plants_by_050":0,"plant_clock_unknown":0,"attackers":[{"team":"100 Thieves","rounds":1,"series":1,"wins":0,"plants_by_050":0},{"team":"Cloud9","rounds":1,"series":1,"wins":1,"plants_by_050":0},{"team":"NRG","rounds":1,"series":1,"wins":1,"plants_by_050":0}]}},"focus":"C","card":"Lotus 11.00 | vs Leviatán Esports | Before Aug 30 cutoff\nEvery opponent uses the Cloud9–NRG Lotus map start on Aug 30, 2025 (UTC) as the cutoff.\nPractice A early pressure, finish C.\nControl: C early pressure, finish C.\nCloud9 C plants: 8/9 after local contact, 3/19 after away contact.\nAttackers vs Leviatán Esports: 3 rounds that reached a plant on this route across 3 series, 2/3 attack wins, 0/3 plants by 0:50.\nAttack teams: 100 Thieves (0/1 wins, 0/1 by 0:50), Cloud9 (1/1 wins, 0/1 by 0:50), NRG (1/1 wins, 0/1 by 0:50). Clock missing in 0 matching rounds.\nCloud9 history at C: away contact 1/3 attack wins and 1/3 plants by 0:50. Local contact 5/8 attack wins and 3/8 plants by 0:50.\nRehearse this rarely used switch and measure its timing in a 10-round feasibility pilot.\nRun five pairs with the same loadout, buy and defensive plan within each pair.\nRandomize variant order within each pair and hide it from defense.\nPrimary: target C planted by 0:50 remaining per assigned round. Other sites or no plant count as misses.\nRecord assignment, observed first contact, final site or no plant, first-kill side and round win.\nNo observed plant by 0:50: Primary metric: 0/3 by 0:50 on this route. Treat the pair as a timing feasibility test.","hold_options":[],"opponent_rounds":54},"B/Mid":{"decision":{"selected":{"opening":"B/Mid","site":"C"},"reason":"","tied_routes":[],"warnings":[{"title":"Zero observed wins","detail":"Attackers that reached a plant on this route won 0/3. Compare A → C (2/3 attack wins; 0/3 by 0:50)."},{"title":"Small timing sample","detail":"Primary metric: 2/3 by 0:50 on this route. A few observed rounds give limited timing evidence."}],"opponent_route":{"rounds":3,"series":3,"wins":0,"plants_by_050":2,"plant_clock_unknown":0,"attackers":[{"team":"Cloud9","rounds":1,"series":1,"wins":0,"plants_by_050":1},{"team":"KRÜ Esports","rounds":1,"series":1,"wins":0,"plants_by_050":0},{"team":"MIBR","rounds":1,"series":1,"wins":0,"plants_by_050":1}]}},"focus":"C","card":"Lotus 11.00 | vs Leviatán Esports | Before Aug 30 cutoff\nEvery opponent uses the Cloud9–NRG Lotus map start on Aug 30, 2025 (UTC) as the cutoff.\nPractice B/Mid early pressure, finish C.\nControl: C early pressure, finish C.\nCloud9 C plants: 8/9 after local contact, 3/19 after away contact.\nAttackers vs Leviatán Esports: 3 rounds that reached a plant on this route across 3 series, 0/3 attack wins, 2/3 plants by 0:50.\nAttack teams: Cloud9 (0/1 wins, 1/1 by 0:50), KRÜ Esports (0/1 wins, 0/1 by 0:50), MIBR (0/1 wins, 1/1 by 0:50). Clock missing in 0 matching rounds.\nCloud9 history at C: away contact 1/3 attack wins and 1/3 plants by 0:50. Local contact 5/8 attack wins and 3/8 plants by 0:50.\nRehearse this rarely used switch and measure its timing in a 10-round feasibility pilot.\nRun five pairs with the same loadout, buy and defensive plan within each pair.\nRandomize variant order within each pair and hide it from defense.\nPrimary: target C planted by 0:50 remaining per assigned round. Other sites or no plant count as misses.\nRecord assignment, observed first contact, final site or no plant, first-kill side and round win.\nZero observed wins: Attackers that reached a plant on this route won 0/3. Compare A → C (2/3 attack wins; 0/3 by 0:50).\nSmall timing sample: Primary metric: 2/3 by 0:50 on this route. A few observed rounds give limited timing evidence.","hold_options":[],"opponent_rounds":54},"C":{"decision":{"selected":null,"reason":"Eligible Cloud9 finishes have at most 1 opponent series per away route (need 2).","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[{"site":"A","opening":"C","series":1,"rounds":1}],"opponent_rounds":54}},"maps":{"any":{"label":"Attackers vs Leviatán Esports · all defense rounds","rounds":54,"series":5,"origin_filter":"any","origins":[],"contact":{"A":17,"B/Mid":9,"C":3},"plants":{"A":11,"B":14,"C":14},"routes":{"A":{"A":3,"B/Mid":0,"C":1},"B":{"A":5,"B/Mid":5,"C":1},"C":{"A":3,"B/Mid":3,"C":1}}}}}},"outcomes":{"A":{"home_to_site":{"rounds":6,"series":4,"wins":4,"plants_by_050":2,"first_kill_attack":5,"first_kill_defense":1,"first_kill_unknown":0},"away_to_site":{"rounds":1,"series":1,"wins":0,"plants_by_050":1,"first_kill_attack":0,"first_kill_defense":1,"first_kill_unknown":0},"away_to_other_site":{"rounds":10,"series":6,"wins":6,"plants_by_050":5,"first_kill_attack":3,"first_kill_defense":7,"first_kill_unknown":0},"away_without_plant":{"rounds":3,"series":3,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":3,"first_kill_unknown":0}},"B":{"home_to_site":{"rounds":1,"series":1,"wins":1,"plants_by_050":1,"first_kill_attack":1,"first_kill_defense":0,"first_kill_unknown":0},"away_to_site":{"rounds":3,"series":3,"wins":2,"plants_by_050":2,"first_kill_attack":3,"first_kill_defense":0,"first_kill_unknown":0},"away_to_other_site":{"rounds":16,"series":6,"wins":10,"plants_by_050":5,"first_kill_attack":8,"first_kill_defense":8,"first_kill_unknown":0},"away_without_plant":{"rounds":4,"series":4,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":4,"first_kill_unknown":0}},"C":{"home_to_site":{"rounds":8,"series":5,"wins":5,"plants_by_050":3,"first_kill_attack":2,"first_kill_defense":6,"first_kill_unknown":0},"away_to_site":{"rounds":3,"series":2,"wins":1,"plants_by_050":1,"first_kill_attack":1,"first_kill_defense":2,"first_kill_unknown":0},"away_to_other_site":{"rounds":11,"series":6,"wins":7,"plants_by_050":6,"first_kill_attack":9,"first_kill_defense":2,"first_kill_unknown":0},"away_without_plant":{"rounds":5,"series":4,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":5,"first_kill_unknown":0}}},"casts":[{"label":"C-side Shear origin observed","rounds":14,"away_contacts":7,"contacts":11,"c_after_away":1,"known_plants_after_away":3},{"label":"C-side Shear origin unobserved","rounds":20,"away_contacts":9,"contacts":11,"c_after_away":2,"known_plants_after_away":5}]},"late":{"cloud9":{"label":"Cloud9 attack","rounds":12,"series":1,"origin_filter":"any","origins":[],"contact":{"A":6,"B/Mid":2,"C":1},"plants":{"A":5,"B":3,"C":2},"routes":{"A":{"A":3,"B/Mid":1,"C":0},"B":{"A":2,"B/Mid":0,"C":0},"C":{"A":1,"B/Mid":0,"C":1}}},"opponents":{"NRG":{"decisions":{"Any":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":33},"A":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":33},"B/Mid":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":33},"C":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":33}},"maps":{"any":{"label":"Attackers vs NRG · all defense rounds","rounds":33,"series":3,"origin_filter":"any","origins":[{"zone":"C","rounds":18},{"zone":"B","rounds":7}],"contact":{"A":18,"B/Mid":5,"C":3},"plants":{"A":10,"B":5,"C":9},"routes":{"A":{"A":7,"B/Mid":1,"C":0},"B":{"A":3,"B/Mid":1,"C":0},"C":{"A":5,"B/Mid":0,"C":1}}},"c":{"label":"Attackers vs NRG · C-side Shear origin observed","rounds":18,"series":3,"origin_filter":"c","origins":[{"zone":"C","rounds":18}],"contact":{"A":12,"B/Mid":3,"C":1},"plants":{"A":5,"B":3,"C":5},"routes":{"A":{"A":5,"B/Mid":0,"C":0},"B":{"A":2,"B/Mid":1,"C":0},"C":{"A":2,"B/Mid":0,"C":1}}},"b":{"label":"Attackers vs NRG · B-side Shear origin observed","rounds":7,"series":3,"origin_filter":"b","origins":[{"zone":"B","rounds":7}],"contact":{"A":4,"B/Mid":1,"C":0},"plants":{"A":3,"B":0,"C":3},"routes":{"A":{"A":2,"B/Mid":1,"C":0},"B":{"A":0,"B/Mid":0,"C":0},"C":{"A":2,"B/Mid":0,"C":0}}},"without_c":{"label":"Attackers vs NRG · C-side Shear origin unobserved","rounds":15,"series":3,"origin_filter":"without_c","origins":[],"contact":{"A":6,"B/Mid":2,"C":2},"plants":{"A":5,"B":2,"C":4},"routes":{"A":{"A":2,"B/Mid":1,"C":0},"B":{"A":1,"B/Mid":0,"C":0},"C":{"A":3,"B/Mid":0,"C":0}}}}},"Sentinels":{"decisions":{"Any":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":5},"A":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":5},"B/Mid":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":5},"C":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":5}},"maps":{"any":{"label":"Attackers vs Sentinels · all defense rounds","rounds":5,"series":1,"origin_filter":"any","origins":[],"contact":{"A":2,"B/Mid":0,"C":1},"plants":{"A":2,"B":1,"C":1},"routes":{"A":{"A":1,"B/Mid":0,"C":0},"B":{"A":1,"B/Mid":0,"C":0},"C":{"A":0,"B/Mid":0,"C":0}}}}},"Leviatán Esports":{"decisions":{"Any":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":0},"A":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":0},"B/Mid":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":0},"C":{"decision":{"selected":null,"reason":"The Cloud9 baseline is too thin (12 attack rounds across 1 series). A finish needs at least 5 contacts in each group and local plants in at least 2 series.","tied_routes":[],"warnings":[]},"focus":"C","card":null,"hold_options":[],"opponent_rounds":0}},"maps":{"any":{"label":"Attackers vs Leviatán Esports · all defense rounds","rounds":0,"series":0,"origin_filter":"any","origins":[],"contact":{"A":0,"B/Mid":0,"C":0},"plants":{"A":0,"B":0,"C":0},"routes":{"A":{"A":0,"B/Mid":0,"C":0},"B":{"A":0,"B/Mid":0,"C":0},"C":{"A":0,"B/Mid":0,"C":0}}}}}},"outcomes":{"A":{"home_to_site":{"rounds":3,"series":1,"wins":3,"plants_by_050":0,"first_kill_attack":2,"first_kill_defense":1,"first_kill_unknown":0},"away_to_site":{"rounds":1,"series":1,"wins":1,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":1,"first_kill_unknown":0},"away_to_other_site":{"rounds":1,"series":1,"wins":0,"plants_by_050":1,"first_kill_attack":0,"first_kill_defense":1,"first_kill_unknown":0},"away_without_plant":{"rounds":1,"series":1,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":1,"first_kill_unknown":0}},"B":{"home_to_site":{"rounds":0,"series":0,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":0,"first_kill_unknown":0},"away_to_site":{"rounds":2,"series":1,"wins":1,"plants_by_050":1,"first_kill_attack":0,"first_kill_defense":2,"first_kill_unknown":0},"away_to_other_site":{"rounds":5,"series":1,"wins":3,"plants_by_050":2,"first_kill_attack":3,"first_kill_defense":2,"first_kill_unknown":0},"away_without_plant":{"rounds":0,"series":0,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":0,"first_kill_unknown":0}},"C":{"home_to_site":{"rounds":1,"series":1,"wins":0,"plants_by_050":1,"first_kill_attack":0,"first_kill_defense":1,"first_kill_unknown":0},"away_to_site":{"rounds":1,"series":1,"wins":0,"plants_by_050":1,"first_kill_attack":1,"first_kill_defense":0,"first_kill_unknown":0},"away_to_other_site":{"rounds":6,"series":1,"wins":5,"plants_by_050":1,"first_kill_attack":2,"first_kill_defense":4,"first_kill_unknown":0},"away_without_plant":{"rounds":1,"series":1,"wins":0,"plants_by_050":0,"first_kill_attack":0,"first_kill_defense":1,"first_kill_unknown":0}}},"casts":[{"label":"C-side Shear origin observed","rounds":18,"away_contacts":15,"contacts":16,"c_after_away":2,"known_plants_after_away":10},{"label":"C-side Shear origin unobserved","rounds":15,"away_contacts":8,"contacts":10,"c_after_away":3,"known_plants_after_away":7}]}}}</script>
+<script type="module">
+const zones = { C: "C", B: "B/Mid", A: "A" };
+
+const sitePositions = { C: [.19, .35], B: [.50, .42], A: [.81, .30] };
+const contactPositions = { C: [.19, .79], B: [.50, .83], A: [.81, .75] };
+const zoneLayer = document.getElementById("flow-zones");
+const canvas = document.getElementById("flow-lines");
+
+for (const site of Object.keys(zones)) {
+  for (const [attribute, positions] of [["site", sitePositions], ["contact", contactPositions]]) {
+    const node = zoneLayer.querySelector(`[data-${attribute}="${site}"]`);
+    const [x, y] = positions[site];
+    Object.assign(node.style, { left: `${100 * x}%`, top: `${100 * y}%` });
+  }
+}
+
+function drawFlow({ map, decision, focus }) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const context = canvas.getContext("2d");
+  context.scale(dpr, dpr);
+  context.lineCap = "round";
+  context.lineJoin = "round";
+
+  // Original zone schematic, independent of the event coordinate system.
+  const outline = [
+    [.07,.31],[.15,.21],[.30,.21],[.40,.30],[.44,.24],[.58,.24],[.63,.31],
+    [.70,.18],[.89,.18],[.94,.28],[.89,.43],[.93,.62],[.91,.78],[.78,.87],
+    [.66,.84],[.59,.94],[.41,.94],[.34,.86],[.16,.89],[.10,.79],[.12,.66],[.07,.52],
+  ];
+  context.beginPath();
+  for (const [x, y] of outline) context.lineTo(x * width, y * height);
+  context.closePath();
+  context.fillStyle = "#172b38";
+  context.strokeStyle = "#345467";
+  context.lineWidth = 1.5;
+  context.fill();
+  context.stroke();
+
+  const flows = [];
+  for (const site of Object.keys(zones)) {
+    for (const [start, zone] of Object.entries(zones)) {
+      const count = map.routes[site][zone];
+      if (!count) continue;
+      const chosen = decision.selected;
+      const emphasis = chosen?.site === site && chosen.opening === zone ? 2
+        : chosen?.site === site && start === site ? 1 : 0;
+      flows.push({ site, start, count, emphasis });
+    }
+  }
+  flows.sort((a, b) => a.emphasis - b.emphasis);
+  for (const { site, start, count, emphasis } of flows) {
+    const plant = zoneLayer.querySelector(`[data-site="${site}"]`);
+    const contact = zoneLayer.querySelector(`[data-contact="${start}"]`);
+    const [fromX, fromY] = contactPositions[start];
+    const [toX, toY] = sitePositions[site];
+    let x1 = fromX * width;
+    let y1 = fromY * height - contact.offsetHeight / 2;
+    const x2 = toX * width;
+    let y2 = toY * height + plant.offsetHeight / 2 + 3;
+    context.strokeStyle = context.fillStyle = ["#92aabb", "#ffc380", "#71e2f1"][emphasis];
+    context.globalAlpha = emphasis ? 1 : site === focus ? .76 : .30;
+    context.lineWidth = 1 + .51 * count;
+    context.setLineDash(emphasis === 1 ? [6, 5] : []);
+    context.beginPath();
+    let arrowDirection = -1;
+    if (start === "A" && site === "C") {
+      x1 += contact.offsetWidth / 2;
+      y1 = fromY * height;
+      y2 = toY * height - plant.offsetHeight / 2 - 4;
+      const right = width * .893;
+      const top = height * .247;
+      context.moveTo(x1, y1);
+      context.quadraticCurveTo(right, y1, right, y1 - 15);
+      context.lineTo(right, top + 12);
+      context.quadraticCurveTo(right, top, right - 12, top);
+      context.bezierCurveTo(width * .71, top, width * .68, height * .334, width * .57, height * .33);
+      context.bezierCurveTo(width * .40, height * .36, width * .39, height * .254, x2 + 12, top);
+      context.quadraticCurveTo(x2, top, x2, y2 - 3);
+      context.lineTo(x2, y2);
+      arrowDirection = 1;
+    } else {
+      const edgeOffset = start === site ? 0 : (fromX < toX ? -12 : 12);
+      const rise = (y1 - y2) * .7;
+      context.moveTo(x1, y1);
+      context.bezierCurveTo(x1, y1 - rise, x2 + edgeOffset, y2 + rise, x2 + edgeOffset, y2);
+    }
+    context.stroke();
+    context.setLineDash([]);
+    const endX = start === "A" && site === "C" || start === site ? x2 : x2 + (fromX < toX ? -12 : 12);
+    context.beginPath();
+    context.moveTo(endX, y2 + arrowDirection * 2);
+    context.lineTo(endX - 3.6, y2 - arrowDirection * 5);
+    context.lineTo(endX + 3.6, y2 - arrowDirection * 5);
+    context.closePath();
+    context.fill();
+  }
+}
+
+function renderFlow(state, opponent) {
+  const { map, decision, focus, opponent_rounds: opponentRounds } = state;
+  const originMap = Object.fromEntries(map.origins.map(origin => [origin.zone, origin.rounds]));
+  const located = Object.values(zones).reduce((total, zone) => total + map.contact[zone], 0);
+  const originOn = map.origin_filter !== "any";
+  const summary = document.getElementById("flow-summary");
+  summary.textContent = originOn
+    ? `${map.label} · ${map.rounds} defense rounds · ${located} located first contacts · ${map.plants.C} C Site plants`
+    : `${map.label} · ${map.rounds} rounds · ${map.series} series · ${located} located first contacts`;
+  const scope = document.getElementById("flow-scope");
+  scope.textContent = originOn
+    ? `Diagram uses the ${map.rounds}-round origin filter. Scrim selection uses all ${opponentRounds} ${opponent} defense rounds in this window.`
+    : "Schematic rotation lines connect observed contact and plant zones.";
+  if (originOn) scope.textContent += " Routes are schematic.";
+  for (const [name, alias] of Object.entries(state.aliases)) {
+    summary.textContent = summary.textContent.replaceAll(name, alias);
+    scope.textContent = scope.textContent.replaceAll(name, alias);
+  }
+  document.getElementById("origin-legend").hidden = !map.origins.length;
+
+  for (const [site, zone] of Object.entries(zones)) {
+    const plant = zoneLayer.querySelector(`[data-site="${site}"]`);
+    plant.setAttribute("aria-pressed", site === focus);
+    plant.setAttribute("aria-label", `${site} Site, ${map.plants[site]} plants`);
+    plant.querySelector("strong").textContent = map.plants[site];
+    zoneLayer.querySelector(`[data-contact="${site}"] strong`).textContent = map.contact[zone];
+  }
+  for (const site of ["C", "B"]) {
+    const origin = document.getElementById(`origin-${site.toLowerCase()}`);
+    origin.hidden = !originMap[site];
+    origin.title = `${site}-side ${state.aliases.Shear ?? "Shear"} origin observed in ${originMap[site] ?? 0} rounds`;
+    origin.setAttribute("role", "img");
+    origin.setAttribute("aria-label", origin.title);
+  }
+  const selection = document.getElementById("route-summary");
+  const title = document.createElement("strong");
+  title.textContent = `Into ${focus} Site`;
+  const routeRows = Object.entries(zones).map(([, zone]) => {
+    const row = document.createElement("span");
+    const tag = decision.selected?.site === focus
+      ? decision.selected.opening === zone ? " · variant" : zones[focus] === zone ? " · control" : ""
+      : "";
+    row.textContent = `${zone} → ${focus} · ${map.routes[focus][zone]}${tag}`;
+    return row;
+  });
+  selection.replaceChildren(title, ...routeRows);
+  drawFlow(state);
+}
+
+
+const byId = id => document.getElementById(id);
+const controls = Object.fromEntries([...document.querySelectorAll("select")].map(control => [control.name, control]));
+const filters = { finish: "auto" };
+const embedded = byId("opening-drill-data");
+const preview = embedded ? JSON.parse(embedded.textContent) : null;
+let requestId = 0;
+let current = null;
+const ratio = (a, b) => b ? `${a}/${b}` : "—";
+const pp = value => value == null ? "—" : `${value > 0 ? "+" : ""}${value.toFixed(1)}`.replace("-", "−");
+const interval = bounds => bounds ? `${pp(bounds[0])} to ${pp(bounds[1])} pp` : "—";
+const escape = value => String(value).replace(/[&<>"']/g, character => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+})[character]);
+
+function withAliases(state, text) {
+  for (const [name, alias] of Object.entries(state.aliases)) text = text.replaceAll(name, alias);
+  return text;
+}
+
+function inspectOpenings(openings) {
+  return `<div class="actions">${[...new Set(openings)].map(zone =>
+    `<button class="secondary" type="button" data-opening="${escape(zone)}">Inspect ${escape(zone)}</button>`).join("")}</div>`;
+}
+
+function table(headers, rows) {
+  const head = headers.map(value => `<th scope="col">${escape(value)}</th>`).join("");
+  const body = rows.map(([label, ...values]) => `<tr class="${label === "Cloud9" ? "cloud9" : ""}">
+    <th scope="row">${escape(label)}</th>${values.map(value => `<td>${escape(value)}</td>`).join("")}</tr>`).join("");
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="${escape(headers[0])} table"><table>
+    <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function renderFinding(state) {
+  const { predictability, bootstrap } = state;
+  const own = predictability.Cloud9;
+  const [local, localN] = own.c_contact_to_c;
+  const [away, awayN] = own.away_contact_to_c;
+  byId("local-rate").textContent = ratio(local, localN);
+  byId("away-rate").textContent = ratio(away, awayN);
+  byId("local-bar").style.width = `${localN ? 100 * local / localN : 0}%`;
+  byId("away-bar").style.width = `${awayN ? 100 * away / awayN : 0}%`;
+  byId("c-gap").textContent = `${pp(own.c_gap_pp)} pp`;
+  byId("c-interval").textContent = interval(own.bootstrap.c_gap.interval_95_pp);
+  byId("sample-note").textContent = withAliases(state, `Full Lotus 11.00 window · ${localN + awayN} located first contacts in ${own.attack_rounds} attack rounds · ${own.attack_series} series. Denominators include rounds without a plant.`);
+  byId("compare").innerHTML = withAliases(state, `
+    <h3>C plants by first-contact zone</h3>
+    ${table(["Attack team", "At C", "Outside C", "Gap", "95% series interval", "Valid draws"],
+      Object.entries(predictability).map(([team, row]) => [
+        team, ratio(...row.c_contact_to_c), ratio(...row.away_contact_to_c), `${pp(row.c_gap_pp)} pp`,
+        interval(row.bootstrap.c_gap.interval_95_pp), row.bootstrap.c_gap.valid_draws,
+      ]))}
+    <h3>Plant-site accuracy on held-out series</h3>
+    ${table(["Attack team", "Frequency", "Uses contact", "Same zone", "Gain", "95% series interval"],
+      Object.entries(predictability).map(([team, row]) => [
+        team, ratio(row.blind_hits, row.rounds), ratio(row.contact_cue_hits, row.rounds), ratio(row.same_zone_hits, row.rounds),
+        `${pp(row.cue_minus_blind_pp)} pp`, interval(row.bootstrap.gain.interval_95_pp),
+      ]))}
+    <p class="subtext">First contact uses the attacking player’s location at first cross-team damage within 20 seconds of barrier drop. Accuracy uses located contacts followed by a known plant. The gain interval resamples existing held-out predictions.</p>
+    <p class="subtext">${bootstrap.draws.toLocaleString("en-US")} draws of whole series per team. Cloud9’s C gap was the largest of its three observed site gaps. The interval uses ${own.attack_series} Cloud9 series and does not adjust for choosing C. ${state.mode === "grid" ? " NRG shows a similar association, with an overlapping interval." : ""}</p>`);
+}
+
+function routeRows(entries) {
+  return entries.map(entry => [
+    entry.team ?? `${entry.opening} → ${entry.site}`, entry.series,
+    ratio(entry.wins, entry.rounds), ratio(entry.plants_by_050, entry.rounds),
+  ]);
+}
+
+function renderOutcomes(state) {
+  const { focus, cloud9_outcomes: history, cast_comparison: casts } = state;
+  const rows = [
+    ["Same-side contact → target plant", history.home_to_site],
+    ["Away contact → target plant", history.away_to_site],
+    ["Away contact → another site", history.away_to_other_site],
+    ["Away contact → no observed plant", history.away_without_plant],
+  ].filter(([, sample]) => sample);
+  const castTable = controls.source.value === "opponent" && casts.length ? table(
+    ["NRG Shear sample", "Defense rounds", "Away contacts / located", "C plants / known plants after away"],
+    casts.map(row => [row.label, row.rounds, ratio(row.away_contacts, row.contacts), ratio(row.c_after_away, row.known_plants_after_away)]),
+  ) : "";
+  byId("site-outcomes").innerHTML = withAliases(state, `<p class="subtext">Cloud9 outcomes for ${focus} Site in the selected window.</p>
+    ${table(["Cloud9 combination", "Rounds", "Series", "Attack wins", "Plants by 0:50", "First kill A / D / unknown"],
+        rows.map(([label, data]) => [label, data.rounds, data.series, ratio(data.wins, data.rounds),
+          ratio(data.plants_by_050, data.rounds), ["attack", "defense", "unknown"].map(key => data[`first_kill_${key}`] ?? "—").join(" / ")]))}
+    ${castTable}
+    <p class="subtext">First contact is the attacker's zone on the first enemy damage within the first 20 seconds. Site totals include plants without a linked early contact. The diamond marks a pre-round Shear caster origin.</p>`);
+}
+
+function renderDecision(state) {
+  const { decision, card_history: history, hold_options: options } = state;
+  const { selected, tied_routes: ties, opponent_route: route } = decision;
+  const badge = byId("decision-badge");
+  badge.textContent = selected ? "Pair ready" : "On hold";
+  badge.classList.toggle("hold", !selected);
+  const block = byId("decision-content");
+
+  if (!selected) {
+    let next;
+    if (ties.length) {
+      next = `<p class="escape">Choose an opening to review the pair before exporting.</p>
+        ${inspectOpenings(ties.map(row => row.opening))}`;
+    } else if (options.length) {
+      next = `<p class="escape"><strong>Closest routes:</strong> ${options.map(row =>
+        `${escape(row.opening)} → ${row.site} (${row.series} series, ${row.rounds} round${row.rounds === 1 ? "" : "s"})`).join(" · ")}.</p>
+        ${controls.opening.value === "Any" ? inspectOpenings(options.map(row => row.opening)) : ""}`;
+    } else {
+      next = '<p class="escape">Broaden the series window or choose any opening to look for more support.</p>';
+    }
+    block.innerHTML = withAliases(state, `<div class="warning"><h3>Hold the drill</h3>${escape(decision.reason)}</div>
+      ${ties.length ? table(["Route", "Series", "Attack wins", "Plants by 0:50"], routeRows(ties)) : ""}
+      ${next}${controls.period.value !== "all" ? '<button class="secondary" type="button" data-all-window>Inspect all 11.00</button>' : ""}`);
+    return;
+  }
+
+  const { site, opening } = selected;
+  const away = history.away_to_site;
+  const local = history.home_to_site;
+  block.innerHTML = withAliases(state, `
+    <div class="variants">
+      <div class="variant"><span>Variant</span><strong>${escape(opening)} → ${site}</strong><p>Open ${escape(opening)}, finish ${site} Site</p></div>
+      <div class="variant control-variant"><span>Control</span><strong>${zones[site]} → ${site}</strong><p>Open ${zones[site]}, finish ${site} Site</p></div>
+    </div>
+    <p class="evidence">Attackers vs <strong>${escape(controls.opponent.value)}</strong> reached a plant on the variant in <strong>${route.rounds} rounds across ${route.series} series</strong>.</p>
+    <p class="evidence"><strong>${ratio(route.wins, route.rounds)} attack wins</strong> · <strong>${ratio(route.plants_by_050, route.rounds)} plants by 0:50</strong> remaining</p>
+    ${decision.warnings.map(note => `<div class="warning"><strong>${escape(note.title)}.</strong> ${escape(note.detail)}</div>`).join("")}
+    <div class="pilot">
+      <h3>What to measure</h3>
+      <p>Target site planted by <strong>0:50 remaining</strong> per assigned round. Other sites and no plant count as misses.</p>
+      <p class="subtext">Cloud9’s historical ${site} plants: ${ratio(away.wins, away.rounds)} attack wins from away contact, ${ratio(local.wins, local.rounds)} from same-side contact.</p>
+    </div>
+    <details class="disclosure"><summary>Attacker results &amp; drill instructions</summary>
+      ${table(["Attacking team", "Series", "Attack wins", "Plants by 0:50"], routeRows(route.attackers))}
+      <p class="subtext">${route.plant_clock_unknown} missing plant clocks. Keep the same buy, lineup and defensive setup within each pair. Randomize variant order and conceal it from defense. Record assigned opening, observed contact, final site or no plant, first-kill side and the round result.</p>
+    </details>`);
+}
+
+function filterQuery() {
+  const selections = Object.fromEntries(Object.entries(controls).map(([name, control]) => [name, control.value]));
+  return new URLSearchParams({ ...selections, ...filters });
+}
+
+function staticState(query) {
+  const period = preview.periods[query.get("period")];
+  const opponent = query.get("opponent");
+  const sample = period.opponents[opponent];
+  const selection = sample.decisions[query.get("opening")];
+  const finish = query.get("finish");
+  const focus = finish === "auto" ? selection.focus : finish;
+  const origin = opponent === "NRG" ? query.get("origin") : "any";
+  const map = query.get("source") === "cloud9" ? period.cloud9 : sample.maps[origin];
+  return {
+    ...preview.finding, ...selection, focus, map,
+    cloud9_outcomes: period.outcomes[focus],
+    card_history: selection.decision.selected ? period.outcomes[selection.decision.selected.site] : null,
+    cast_comparison: opponent === "NRG" ? period.casts : [],
+    mode: "grid", aliases: {},
+  };
+}
+
+async function fetchState(query) {
+  const response = await fetch(`/api/state?${query}`);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function load() {
+  const id = ++requestId;
+  current = null;
+  byId("copy").disabled = byId("download").disabled = true;
+  byId("export-status").textContent = "";
+  byId("request-error").hidden = true;
+  const query = filterQuery();
+  try {
+    const state = preview ? staticState(query) : await fetchState(query);
+    if (id !== requestId) return;
+    current = state;
+    if (id === 1 || byId("local-rate").textContent === "—") renderFinding(state);
+    const originApplicable = controls.source.value === "opponent" && controls.opponent.value === "NRG";
+    byId("origin-control").hidden = !originApplicable;
+    renderFlow(state, controls.opponent.value);
+    renderOutcomes(state);
+    renderDecision(state);
+    byId("copy").disabled = byId("download").disabled = !state.card;
+  } catch (error) {
+    if (id !== requestId) return;
+    current = null;
+    byId("decision-badge").textContent = "Unavailable";
+    const notice = byId("request-error");
+    notice.textContent = `Unable to load the current selection (${error.message}). Retry by changing a filter or reloading.`;
+    notice.hidden = false;
+  }
+}
+
+for (const [name, control] of Object.entries(controls)) {
+  control.addEventListener("change", () => {
+    if (["opening", "opponent", "period"].includes(name)) filters.finish = "auto";
+    if (controls.source.value !== "opponent" || controls.opponent.value !== "NRG") controls.origin.value = "any";
+    load();
+  });
+}
+for (const button of document.querySelectorAll("[data-site]")) {
+  button.addEventListener("click", () => { filters.finish = button.dataset.site; load(); });
+}
+byId("decision-content").addEventListener("click", event => {
+  const opening = event.target.closest("[data-opening]");
+  const allWindow = event.target.closest("[data-all-window]");
+  if (opening) controls.opening.value = opening.dataset.opening;
+  else if (allWindow) controls.period.value = "all";
+  else return;
+  filters.finish = "auto";
+  load();
+  (opening ? controls.opening : controls.period).focus();
+});
+byId("compare-button").addEventListener("click", event => {
+  const expanded = byId("compare").hidden;
+  byId("compare").hidden = !expanded;
+  event.currentTarget.setAttribute("aria-expanded", String(expanded));
+});
+byId("copy").addEventListener("click", async () => {
+  const state = current;
+  if (!state?.card) return;
+  try {
+    await navigator.clipboard.writeText(state.card);
+    if (state === current) byId("export-status").textContent = "Both drills copied.";
+  } catch {
+    if (state === current) byId("export-status").textContent = "Clipboard unavailable. Download both drills.";
+  }
+});
+byId("download").addEventListener("click", () => {
+  if (!current?.card) return;
+  const link = document.createElement("a");
+  const file = new Blob([current.card, "\n"], { type: "text/plain;charset=utf-8" });
+  link.href = URL.createObjectURL(file);
+  link.download = "opening-drill-scrim-pair.txt";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  byId("export-status").textContent = "Download requested.";
+});
+new ResizeObserver(() => { if (current) drawFlow(current); }).observe(byId("flow-board"));
+load();
+</script>
+</body>
+</html>
