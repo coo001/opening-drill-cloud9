@@ -33,6 +33,14 @@ async function check(browser, width, height, output) {
       path: join(output, `${name}-${width}x${height}.png`), fullPage,
     });
 
+    const downloadCard = async () => {
+      const [download] = await Promise.all([
+        page.waitForEvent("download"), page.getByRole("button", { name: "Download .txt" }).click(),
+      ]);
+      assert.equal(download.suggestedFilename(), "opening-drill-scrim-pair.txt");
+      return readFile(await download.path(), "utf8");
+    };
+
     await page.goto(url);
     await shown("local-rate", "9/10");
     assert.equal(await content("away-rate"), "4/27");
@@ -44,6 +52,17 @@ async function check(browser, width, height, output) {
     assert.ok(await page.locator("#flow-lines").evaluate(canvas =>
       canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some(byte => byte !== 0)));
     await capture("public-first");
+    const nrgCard = await downloadCard();
+    assert.match(nrgCard.split("\n")[0], /\| Seed: [0-9]+$/);
+    assert.deepEqual([...nrgCard.matchAll(/^Pair (\d+)$/gm)].map(match => Number(match[1])), [1, 2, 3, 4, 5]);
+    const assignments = [...nrgCard.matchAll(/^  Round (\d+): (.+)$/gm)];
+    assert.deepEqual(assignments.map(match => Number(match[1])), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    for (let i = 0; i < assignments.length; i += 2) {
+      assert.deepEqual(new Set(assignments.slice(i, i + 2).map(match => match[2])),
+        new Set(["Variant A→C", "Control C→C"]));
+    }
+    assert.equal([...nrgCard.matchAll(/^  Record R\d+:/gm)].length, 10);
+    assert.equal(await downloadCard(), nrgCard);
     await page.locator("#compare-button").click();
     assert.match(await content("compare"), /overlapping interval/);
     await page.locator("#compare-button").click();
@@ -76,6 +95,12 @@ async function check(browser, width, height, output) {
     await capture("public-hold", true);
     await select("period", "late");
     await shown("decision-content", "12 attack rounds across 1 series");
+    const holdAdvice = page.locator("#decision-content .escape");
+    assert.equal(await holdAdvice.textContent(), "Broaden the series window to look for more support.");
+    await select("opening", "A");
+    await holdAdvice.getByText("Broaden the series window or choose any opening to look for more support.").waitFor();
+    await select("opening", "Any");
+    await holdAdvice.getByText("Broaden the series window to look for more support.", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Inspect all 11.00" }).click();
     await shown("decision-content", "equal opponent support");
     await page.getByRole("button", { name: "Inspect B/Mid" }).click();
@@ -84,13 +109,9 @@ async function check(browser, width, height, output) {
     await shown("decision-content", "No observed plant by 0:50");
     await capture("public-warning", true);
 
-    const [download] = await Promise.all([
-      page.waitForEvent("download"), page.getByRole("button", { name: "Download .txt" }).click(),
-    ]);
-    assert.equal(download.suggestedFilename(), "opening-drill-scrim-pair.txt");
-    const card = await readFile(await download.path(), "utf8");
+    const card = await downloadCard();
     assert.match(card.trim().split("\n").at(-1), /^No observed plant by 0:50: Primary metric: 0\/3/);
-    assert.match(card, /Randomize variant order/);
+    assert.match(card, /^Pair 5$/m);
     await page.getByRole("button", { name: "Copy both drills" }).click();
     await shown("export-status", "Both drills copied.");
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), card.trimEnd());
